@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SiteCommand — Image & Video Asset Direction</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+<style>
+  html, body { margin:0; padding:0; background: var(--asphalt); }
+  body { font-family: 'Manrope', system-ui, sans-serif; color: var(--bone); }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 56px 56px 120px; }
+
+  /* Doc-style chrome */
+  .doc-rule { height:1px; background: var(--line); width:100%; }
+  .doc-rule-strong { background: var(--line-strong); }
+
+  .doc-head {
+    display:flex; justify-content:space-between; align-items:flex-end;
+    padding-bottom: 22px; border-bottom: 1px solid var(--line-strong);
+    margin-bottom: 56px;
+  }
+  .doc-h1 { font-family: var(--font-display); font-size: 64px; line-height:0.95; letter-spacing:-0.035em; font-weight:500; color: var(--white); max-width: 860px; }
+  .doc-h1 em { color: var(--cyber); font-style: normal; }
+  .doc-sub { color: var(--fog); font-size: 17px; line-height: 1.55; max-width: 640px; margin-top: 18px; }
+
+  /* Section header */
+  .sec { margin-top: 96px; }
+  .sec-head {
+    display: grid; grid-template-columns: 80px 1fr 280px; gap: 28px;
+    align-items: flex-end; padding-bottom: 22px; border-bottom: 1px solid var(--line);
+    margin-bottom: 36px;
+  }
+  .sec-num {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.22em; color: var(--cyber);
+    text-transform: uppercase;
+  }
+  .sec-title { font-family: var(--font-display); font-size: 38px; line-height: 1.0; letter-spacing:-0.025em; color: var(--white); font-weight: 500; }
+  .sec-meta { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.2em; color: var(--concrete); text-transform: uppercase; text-align: right; line-height: 1.7; }
+  .sec-meta b { color: var(--sand); font-weight: 500; }
+
+  /* Asset card: visual ref left, spec table right */
+  .asset {
+    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px;
+    margin-bottom: 18px;
+  }
+  .asset-vis {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 14px, rgba(255,255,255,0.01) 14px 28px),
+      linear-gradient(180deg, #16191e, #0e1115);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .asset-vis::before {
+    content:''; position:absolute; inset:14px;
+    border: 1px dashed rgba(255,255,255,0.06);
+    pointer-events: none;
+  }
+  .vis-tag {
+    position: absolute; top: 18px; left: 18px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em; color: var(--white);
+    background: rgba(0,0,0,0.55); padding: 6px 10px; border: 1px solid var(--line-strong);
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .vis-tag .dot { width:6px; height:6px; border-radius:50%; background: var(--cyber); box-shadow:0 0 8px rgba(255,106,26,0.5); }
+  .vis-cap {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 18px 20px;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,0.65));
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; color: var(--white);
+    text-transform: uppercase;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+  }
+  .vis-cap .ratio { color: var(--sand); }
+  .vis-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 60px 36px;
+    text-align: center;
+  }
+  .vis-center .label {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.28em; color: var(--concrete);
+    text-transform: uppercase;
+  }
+  .vis-center .title {
+    font-family: var(--font-display); font-size: 22px; letter-spacing:-0.02em; color: var(--white); line-height:1.2; max-width: 420px;
+  }
+  /* Tick / corner registration marks on visual */
+  .vis-reg > span {
+    position: absolute; width: 12px; height: 12px;
+    border-color: var(--sand); border-style: solid; opacity: 0.7;
+  }
+  .vis-reg > span:nth-child(1){ top:8px; left:8px; border-width:1px 0 0 1px; }
+  .vis-reg > span:nth-child(2){ top:8px; right:8px; border-width:1px 1px 0 0; }
+  .vis-reg > span:nth-child(3){ bottom:8px; left:8px; border-width:0 0 1px 1px; }
+  .vis-reg > span:nth-child(4){ bottom:8px; right:8px; border-width:0 1px 1px 0; }
+
+  /* Compositional schematic INSIDE the placeholder (geometry only) */
+  .schematic {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sch-svg { width: 75%; height: 75%; opacity: 0.7; }
+
+  /* Spec block */
+  .spec { display: flex; flex-direction: column; gap: 14px; }
+  .spec-row {
+    display: grid; grid-template-columns: 130px 1fr; gap: 18px;
+    padding: 14px 0; border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-k { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.2em; color: var(--concrete); text-transform: uppercase; }
+  .spec-v { font-size: 14px; color: var(--bone); line-height: 1.55; }
+  .spec-v strong { color: var(--white); font-weight: 600; }
+  .spec-v em { color: var(--cyber); font-style: normal; }
+
+  .dodont {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-top: 24px;
+  }
+  .dodont .col {
+    border: 1px solid var(--line); padding: 16px 18px;
+    background: rgba(255,255,255,0.012);
+  }
+  .dodont .col .h {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em;
+    text-transform: uppercase; margin-bottom: 12px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .dodont .col.do .h { color: var(--live); }
+  .dodont .col.dont .h { color: var(--cyber); }
+  .dodont ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; }
+  .dodont li { font-size: 13px; line-height: 1.45; color: var(--fog); padding-left: 14px; position: relative; }
+  .dodont li::before {
+    content:''; position:absolute; left:0; top:8px; width:6px; height:1px; background: var(--steel);
+  }
+
+  /* Use case grid — 6 cards */
+  .uc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .uc-card {
+    border: 1px solid var(--line); background: linear-gradient(180deg, var(--graphite), var(--graphite-2));
+    position: relative;
+  }
+  .uc-vis {
+    aspect-ratio: 4 / 3;
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 14px, rgba(255,255,255,0.01) 14px 28px),
+      linear-gradient(180deg, #16191e, #0e1115);
+    position: relative; overflow: hidden;
+    border-bottom: 1px solid var(--line);
+  }
+  .uc-vis::before { content:''; position:absolute; inset:10px; border:1px dashed rgba(255,255,255,0.05); }
+  .uc-vis .corner {
+    position:absolute; top:10px; left:10px;
+    font-family: var(--font-mono); font-size:9px; letter-spacing:0.22em; color: var(--cyber);
+  }
+  .uc-vis .ratio {
+    position:absolute; bottom:10px; right:12px;
+    font-family: var(--font-mono); font-size:9px; letter-spacing:0.22em; color: var(--concrete);
+  }
+  .uc-body { padding: 18px 18px 20px; display:flex; flex-direction:column; gap:10px; }
+  .uc-num { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em; color: var(--sand); text-transform: uppercase; }
+  .uc-title { font-family: var(--font-display); font-size: 19px; letter-spacing:-0.02em; color: var(--white); line-height: 1.2; }
+  .uc-line { color: var(--fog); font-size: 13px; line-height: 1.5; }
+  .uc-tags { display:flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .uc-tag {
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--concrete); padding: 4px 7px; border: 1px solid var(--line-strong);
+  }
+
+  /* Storyboard strip */
+  .sb-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .sb-cell {
+    border: 1px solid var(--line); background: var(--asphalt-2);
+    display: flex; flex-direction: column;
+  }
+  .sb-vis {
+    aspect-ratio: 16 / 9;
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 14px, rgba(255,255,255,0.01) 14px 28px),
+      linear-gradient(180deg, #16191e, #0e1115);
+    position: relative; border-bottom: 1px solid var(--line);
+  }
+  .sb-vis::before { content:''; position:absolute; inset:8px; border:1px dashed rgba(255,255,255,0.05); }
+  .sb-vis .tc {
+    position:absolute; top:8px; left:8px;
+    font-family: var(--font-mono); font-size:9px; letter-spacing:0.18em; color: var(--cyber);
+    background: rgba(0,0,0,0.5); padding: 3px 6px; border:1px solid var(--line);
+  }
+  .sb-vis .lens {
+    position:absolute; bottom:8px; right:10px;
+    font-family: var(--font-mono); font-size:9px; letter-spacing:0.18em; color: var(--concrete);
+  }
+  .sb-body { padding: 14px 16px 16px; display:flex; flex-direction:column; gap: 8px; }
+  .sb-shot { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.2em; color: var(--sand); text-transform: uppercase; }
+  .sb-desc { font-size: 13px; line-height: 1.45; color: var(--bone); }
+  .sb-audio { font-size: 12px; line-height: 1.45; color: var(--fog); border-top: 1px solid var(--line); padding-top: 8px; }
+  .sb-audio b { color: var(--white); font-weight: 600; }
+
+  /* Timeline bar */
+  .timeline {
+    display: grid; grid-template-columns: 80px 1fr; gap: 22px;
+    align-items: center; margin: 28px 0 24px;
+    padding: 18px 22px; border: 1px solid var(--line); background: rgba(255,255,255,0.012);
+  }
+  .tl-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em; color: var(--cyber); text-transform: uppercase; }
+  .tl-bar { position: relative; height: 24px; }
+  .tl-track { position:absolute; left:0; right:0; top:50%; height:1px; background: var(--line-strong); transform:translateY(-50%); }
+  .tl-mark { position:absolute; top:50%; transform: translate(-50%, -50%); display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .tl-mark .pt { width: 7px; height: 7px; background: var(--cyber); border-radius: 50%; box-shadow: 0 0 0 3px rgba(255,106,26,0.15); }
+  .tl-mark .lab { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em; color: var(--fog); text-transform: uppercase; white-space: nowrap; position: absolute; top: 14px; }
+  .tl-mark.last .lab { transform: translateX(-100%); }
+  .tl-mark.first .lab { transform: translateX(0); }
+
+  /* Palette inline strip */
+  .palette {
+    display:flex; gap: 0; border: 1px solid var(--line);
+    margin-top: 8px;
+  }
+  .palette .sw { flex: 1; height: 38px; position: relative; }
+  .palette .sw .nm {
+    position:absolute; bottom: 4px; left: 6px;
+    font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.18em; color: rgba(255,255,255,0.7);
+  }
+  .palette .sw.light .nm { color: rgba(0,0,0,0.6); }
+
+  /* Two-column intro grid */
+  .intro {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 64px;
+    margin-bottom: 40px;
+  }
+  .intro p { color: var(--fog); font-size: 15px; line-height: 1.65; }
+  .intro p + p { margin-top: 14px; }
+  .pillars { display:flex; flex-direction: column; gap: 16px; }
+  .pillar { display: grid; grid-template-columns: 36px 1fr; gap: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .pillar:first-child { border-top:none; padding-top: 0; }
+  .pillar .k { font-family: var(--font-mono); font-size: 11px; color: var(--cyber); letter-spacing: 0.22em; }
+  .pillar .t { font-family: var(--font-display); font-size: 17px; color: var(--white); letter-spacing:-0.015em; line-height:1.2; }
+  .pillar .d { font-size: 13px; color: var(--fog); margin-top: 4px; line-height: 1.5; }
+
+  /* HUD overlay artifacts inside a few key frames */
+  .hud-tl {
+    position:absolute; top: 36px; left: 36px;
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em; color: var(--fog);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .hud-tl .live { color: var(--live); display: flex; align-items: center; gap: 6px; }
+  .hud-tl .live::before { content:''; width:5px; height:5px; border-radius:50%; background: var(--live); box-shadow: 0 0 6px rgba(54,211,153,0.5); }
+  .hud-br {
+    position: absolute; bottom: 50px; right: 36px;
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.2em; color: var(--cyber);
+    text-align: right;
+  }
+  .hud-cross {
+    position:absolute; left: 38%; top: 48%; color: var(--cyber);
+  }
+
+  /* Inline glossary at top of doc */
+  .glossary {
+    display:grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    border: 1px solid var(--line);
+    margin-top: 28px;
+  }
+  .gl {
+    padding: 16px 18px; border-right: 1px solid var(--line);
+    display:flex; flex-direction: column; gap: 8px;
+  }
+  .gl:last-child { border-right: none; }
+  .gl .k { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em; color: var(--sand); text-transform: uppercase; }
+  .gl .v { font-family: var(--font-display); font-size: 15px; color: var(--white); letter-spacing:-0.01em; line-height: 1.25; }
+
+  /* Logo / nav strip top */
+  .doc-bar {
+    display:flex; justify-content: space-between; align-items: center;
+    padding: 14px 0 28px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em; color: var(--concrete);
+    text-transform: uppercase;
+  }
+  .doc-bar .left { display:flex; align-items:center; gap: 14px; }
+  .doc-bar .logo {
+    width:18px; height:18px; background: var(--white); position: relative;
+  }
+  .doc-bar .logo::before { content:''; position:absolute; inset:3px; background: var(--asphalt); }
+  .doc-bar .logo::after { content:''; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:4px; height:4px; background: var(--cyber); }
+  .doc-bar .right { display:flex; align-items:center; gap: 10px; }
+  .doc-bar .right .live { display: inline-flex; align-items:center; gap:8px; color: var(--fog); }
+  .doc-bar .right .live::before { content:''; width:6px; height:6px; border-radius:50%; background: var(--live); box-shadow: 0 0 6px rgba(54,211,153,0.45); }
+
+  /* Asset block wrapper */
+  .asset-block { padding-bottom: 36px; }
+  .asset-block + .asset-block { border-top: 1px solid var(--line); padding-top: 36px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ──────────────── TOP BAR ──────────────── -->
+  <div class="doc-bar">
+    <div class="left">
+      <span class="logo"></span>
+      <span style="color: var(--white); letter-spacing: 0.22em;">SITECOMMAND</span>
+      <span>· LOS ANGELES</span>
+    </div>
+    <div class="right">
+      <span class="live">LIVE BRIEF · V1</span>
+      <span style="color: var(--steel);">|</span>
+      <span>VISUAL ASSET DIRECTION · 2026</span>
+    </div>
+  </div>
+
+  <!-- ──────────────── HEAD ──────────────── -->
+  <div class="doc-head">
+    <div>
+      <div class="sec-num" style="margin-bottom: 18px;">Phase 02 · Asset Direction</div>
+      <h1 class="doc-h1">Image &amp; video direction<br/>for the SiteCommand <em>website.</em></h1>
+      <p class="doc-sub">
+        A treatment for every image and video asset that appears on the SiteCommand
+        one-pager — so the product reads instantly as a physical, towable mobile
+        surveillance trailer for active jobsites. Visual system already approved;
+        this brief governs subject, framing, palette, lighting, and motion only.
+      </p>
+    </div>
+    <div class="sec-meta" style="text-align: right;">
+      <div>SCOPE · 11 ASSETS</div>
+      <div><b>4 STILLS</b> · 6 USE CASES · 2 VIDEOS</div>
+      <div style="margin-top: 8px; color: var(--steel);">REV 01 · MAY 2026</div>
+    </div>
+  </div>
+
+  <!-- ──────────────── INTRO / PILLARS ──────────────── -->
+  <div class="intro">
+    <div>
+      <p>
+        The product is a <strong style="color: var(--white)">mobile surveillance trailer</strong>
+        — a towable chassis with a telescoping camera mast, solar bank, on-board
+        battery and connected camera head. Every asset must make that physical
+        object the unambiguous hero of the frame. No abstractions, no UI-only
+        compositions, no stock-photo gloss.
+      </p>
+      <p>
+        Treatment is <strong style="color: var(--white)">grounded industrial</strong>
+        — real jobsites, real dust, real golden-hour rim light. Think
+        production-grade B2B construction photography, not security marketing.
+        Cyber-orange shows up sparingly as accent only: mast LEDs, jobsite
+        markings, sunset rim, and HUD overlays. Everything else lives in
+        asphalt / graphite / concrete-sand neutrals.
+      </p>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><div class="k">01</div><div><div class="t">Object hero, always.</div><div class="d">The trailer is in every frame and immediately readable as a physical product. Mast, solar deck, chassis and wheels are visible in the hero and product shots.</div></div></div>
+      <div class="pillar"><div class="k">02</div><div><div class="t">Real sites, real grit.</div><div class="d">No studio greenwash. Backgrounds are working jobsites — framing lumber, rebar, concrete, asphalt — softly out of focus behind the trailer.</div></div></div>
+      <div class="pillar"><div class="k">03</div><div><div class="t">Restrained cyber-orange.</div><div class="d">Accent only — LEDs, sunset rim, HUD. Never a colour grade. Most of the frame stays asphalt/graphite with concrete-sand warmth.</div></div></div>
+      <div class="pillar"><div class="k">04</div><div><div class="t">Command-center HUD subtle.</div><div class="d">Mono-typed overlays may appear on the hero and video assets — small, corner-anchored, never plastered over the trailer.</div></div></div>
+    </div>
+  </div>
+
+  <!-- ──────────────── GLOSSARY ──────────────── -->
+  <div class="glossary">
+    <div class="gl"><div class="k">Hero subject</div><div class="v">The trailer + mast in three-quarter view, on an active jobsite.</div></div>
+    <div class="gl"><div class="k">Hero light</div><div class="v">Golden-hour sun, camera-right, low rake. Long shadows on asphalt.</div></div>
+    <div class="gl"><div class="k">Hero palette</div><div class="v">Asphalt + graphite + concrete-sand · cyber-orange accent only.</div></div>
+    <div class="gl"><div class="k">Forbidden</div><div class="v">Stock-photo guards · false product UI · neon glow grades · fake skylines.</div></div>
+  </div>
+
+  <!-- Palette ribbon -->
+  <div class="palette" style="margin-top: 24px;">
+    <div class="sw" style="background:#0B0D0F"><span class="nm">ASPHALT</span></div>
+    <div class="sw" style="background:#12161B"><span class="nm">GRAPHITE</span></div>
+    <div class="sw" style="background:#242A32"><span class="nm">TITANIUM</span></div>
+    <div class="sw" style="background:#6F7680"><span class="nm">CONCRETE</span></div>
+    <div class="sw light" style="background:#B8AA95"><span class="nm">SAND</span></div>
+    <div class="sw light" style="background:#DFA35A"><span class="nm">AMBER</span></div>
+    <div class="sw" style="background:#FF6A1A"><span class="nm">CYBER</span></div>
+    <div class="sw" style="background:#36D399"><span class="nm">LIVE</span></div>
+  </div>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 01 · HERO IMAGE
+       ════════════════════════════════════════════════════════════ -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="sec-num">01</div>
+      <div class="sec-title">Hero image — homepage above the fold.</div>
+      <div class="sec-meta">PLACEMENT · ABOVE FOLD<br/><b>FALLBACK FOR HERO VIDEO</b><br/>16:10 · 2880×1800 MIN</div>
+    </div>
+
+    <div class="asset">
+      <div class="asset-vis">
+        <div class="vis-reg"><span></span><span></span><span></span><span></span></div>
+        <div class="vis-tag"><span class="dot"></span> A · HERO STILL · JOBSITE</div>
+
+        <!-- Compositional schematic — geometric only -->
+        <div class="schematic">
+          <svg class="sch-svg" viewBox="0 0 400 250" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+            <!-- horizon -->
+            <line x1="0" y1="160" x2="400" y2="160" stroke="rgba(255,106,26,0.5)" stroke-dasharray="2 4" />
+            <!-- ground plane converging -->
+            <line x1="0" y1="250" x2="200" y2="160" />
+            <line x1="400" y1="250" x2="200" y2="160" />
+            <!-- distant skyline silhouette (flat rects) -->
+            <rect x="60" y="140" width="14" height="20" fill="rgba(255,255,255,0.06)" stroke="none" />
+            <rect x="80" y="132" width="22" height="28" fill="rgba(255,255,255,0.06)" stroke="none" />
+            <rect x="110" y="146" width="18" height="14" fill="rgba(255,255,255,0.06)" stroke="none" />
+            <rect x="280" y="138" width="16" height="22" fill="rgba(255,255,255,0.06)" stroke="none" />
+            <rect x="305" y="148" width="22" height="12" fill="rgba(255,255,255,0.06)" stroke="none" />
+            <!-- trailer body (block, slightly off-center right of left third) -->
+            <rect x="150" y="170" width="160" height="45" stroke="rgba(255,255,255,0.5)" />
+            <!-- solar deck -->
+            <rect x="150" y="164" width="160" height="6" stroke="rgba(255,255,255,0.5)" />
+            <!-- mast -->
+            <line x1="232" y1="165" x2="232" y2="40" stroke="rgba(255,255,255,0.55)" />
+            <!-- camera head -->
+            <rect x="214" y="32" width="36" height="14" stroke="rgba(255,106,26,0.8)" />
+            <!-- wheels -->
+            <circle cx="172" cy="220" r="8" />
+            <circle cx="290" cy="220" r="8" />
+            <!-- drawbar -->
+            <line x1="150" y1="210" x2="120" y2="222" />
+            <!-- rule-of-thirds guides -->
+            <line x1="133" y1="0" x2="133" y2="250" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 5" />
+            <line x1="267" y1="0" x2="267" y2="250" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 5" />
+            <line x1="0" y1="83" x2="400" y2="83" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 5" />
+            <line x1="0" y1="167" x2="400" y2="167" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 5" />
+          </svg>
+        </div>
+
+        <!-- HUD artefacts that the final image should carry -->
+        <div class="hud-tl">
+          <div class="live">LIVE FEED · LA</div>
+          <div>ACTIVE SITE · DEPLOYED</div>
+        </div>
+        <div class="hud-br">
+          MOTION · ZONE 2<br/>
+          <span style="color: var(--fog);">UPLINK · CONNECTED</span>
+        </div>
+
+        <div class="vis-cap">
+          <span>HERO · TRAILER ON ACTIVE JOBSITE · GOLDEN HOUR</span>
+          <span class="ratio">16:10 · 2880×1800</span>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="spec-row"><div class="spec-k">Subject</div><div class="spec-v"><strong>The trailer, mast fully extended,</strong> parked at the edge of an active LA construction site. Camera head clearly visible at the top of the mast.</div></div>
+        <div class="spec-row"><div class="spec-k">Framing</div><div class="spec-v">Three-quarter front, slightly low angle (~camera height 1.2 m). Trailer occupies ~55 % of frame, mast extends out of frame top to imply height. <em>35 mm equivalent.</em></div></div>
+        <div class="spec-row"><div class="spec-k">Background</div><div class="spec-v">Soft-focus jobsite — concrete pour, steel framing, a single far crane silhouette. Distant LA skyline (DTLA) on the horizon, hazy.</div></div>
+        <div class="spec-row"><div class="spec-k">Lighting</div><div class="spec-v">Golden-hour, sun camera-right, low rake. Warm rim on mast and chassis edge. Long shadow on asphalt to camera-left. No fill.</div></div>
+        <div class="spec-row"><div class="spec-k">Palette</div><div class="spec-v">Asphalt foreground, graphite trailer body, concrete-sand jobsite mid-ground, distant amber-violet sky. <em>Cyber-orange</em> only on mast LEDs and far traffic cones.</div></div>
+        <div class="spec-row"><div class="spec-k">Treatment</div><div class="spec-v">Real photograph preferred over CGI. Subtle film grain, slight atmospheric dust. Saturation pulled back 10 – 15 %. Shadows lifted, never crushed black.</div></div>
+        <div class="spec-row"><div class="spec-k">Overlay-safe</div><div class="spec-v">Keep the upper-left 28 % and right edge clean — HUD chips, mono labels, and the floating "MOTION · ZONE 2" pill sit there in the live layout.</div></div>
+      </div>
+    </div>
+
+    <div class="dodont">
+      <div class="col do">
+        <div class="h"><span class="sc-dot sc-dot--sm"></span> DO</div>
+        <ul>
+          <li>Show the mast at full extension — the silhouette must read as a mobile camera tower in one second.</li>
+          <li>Include working jobsite context (rebar, formwork, dust, cones) — softly out of focus.</li>
+          <li>Anchor the trailer in the lower-right two-thirds; leave headroom for the wordmark and headline copy on the left.</li>
+          <li>Shoot at golden hour or first half-hour after sunset for the warm rim + cool shadow split.</li>
+        </ul>
+      </div>
+      <div class="col dont">
+        <div class="h"><span class="sc-dot sc-dot--sm sc-dot--orange"></span> DON'T</div>
+        <ul>
+          <li>No security guards, hard-hatted models, or hand gestures in the frame.</li>
+          <li>No fake glowing UI screens floating in mid-air.</li>
+          <li>No teal/orange color grade, no lens flares, no neon glow on the mast.</li>
+          <li>No competitor product silhouettes or generic light-tower trailers — must be the SiteCommand unit.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 02 · PRODUCT TRAILER VISUAL
+       ════════════════════════════════════════════════════════════ -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="sec-num">02</div>
+      <div class="sec-title">Product trailer visual — the hardware portrait.</div>
+      <div class="sec-meta">PLACEMENT · PRODUCT BENTO · ABOUT<br/><b>SPEC-SHEET HERO</b><br/>4:3 · 2400×1800 MIN</div>
+    </div>
+
+    <div class="asset">
+      <div class="asset-vis">
+        <div class="vis-reg"><span></span><span></span><span></span><span></span></div>
+        <div class="vis-tag"><span class="dot"></span> B · PRODUCT PORTRAIT</div>
+
+        <div class="schematic">
+          <svg class="sch-svg" viewBox="0 0 400 250" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+            <!-- floor seam -->
+            <line x1="0" y1="200" x2="400" y2="200" stroke="rgba(255,255,255,0.15)" />
+            <!-- centered trailer side profile -->
+            <rect x="90" y="135" width="220" height="55" stroke="rgba(255,255,255,0.55)" />
+            <rect x="90" y="127" width="220" height="8" stroke="rgba(255,255,255,0.55)" />
+            <!-- mast at full extension, three segments stepping in width -->
+            <line x1="200" y1="127" x2="200" y2="100" stroke="rgba(255,255,255,0.55)" stroke-width="3" />
+            <line x1="200" y1="100" x2="200" y2="72" stroke="rgba(255,255,255,0.55)" stroke-width="2" />
+            <line x1="200" y1="72" x2="200" y2="42" stroke="rgba(255,255,255,0.55)" />
+            <!-- camera head -->
+            <rect x="180" y="32" width="40" height="14" stroke="rgba(255,106,26,0.9)" />
+            <circle cx="200" cy="28" r="4" stroke="rgba(255,106,26,0.7)" />
+            <!-- wheels -->
+            <circle cx="125" cy="200" r="11" />
+            <circle cx="275" cy="200" r="11" />
+            <!-- drawbar / coupler -->
+            <line x1="90" y1="185" x2="55" y2="200" />
+            <circle cx="50" cy="201" r="3" />
+            <!-- annotation arrows -->
+            <line x1="220" y1="40" x2="260" y2="40" stroke="rgba(255,106,26,0.6)" />
+            <text x="265" y="44" fill="rgba(255,106,26,0.9)" font-family="JetBrains Mono" font-size="8" letter-spacing="1">A · MAST</text>
+            <line x1="90" y1="127" x2="60" y2="127" stroke="rgba(184,170,149,0.6)" />
+            <text x="6" y="131" fill="rgba(184,170,149,0.9)" font-family="JetBrains Mono" font-size="8" letter-spacing="1">B · SOLAR</text>
+            <line x1="310" y1="170" x2="350" y2="170" stroke="rgba(184,170,149,0.6)" />
+            <text x="350" y="174" fill="rgba(184,170,149,0.9)" font-family="JetBrains Mono" font-size="8" letter-spacing="1">C · ENCLOSURE</text>
+            <line x1="125" y1="215" x2="125" y2="235" stroke="rgba(184,170,149,0.6)" />
+            <text x="100" y="245" fill="rgba(184,170,149,0.9)" font-family="JetBrains Mono" font-size="8" letter-spacing="1">D · CHASSIS</text>
+          </svg>
+        </div>
+
+        <div class="vis-cap">
+          <span>SIDE-PROFILE · STUDIO FLOOR · CALLOUTS A – D</span>
+          <span class="ratio">4:3 · 2400×1800</span>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="spec-row"><div class="spec-k">Subject</div><div class="spec-v"><strong>The trailer alone</strong>, in full side profile, mast fully extended. No site context — this is the hardware portrait.</div></div>
+        <div class="spec-row"><div class="spec-k">Framing</div><div class="spec-v">Dead-on side or very slight 5° three-quarter, eye-level to the chassis. Trailer fills 70 – 75 % of frame width with even breathing room top &amp; bottom for callout labels.</div></div>
+        <div class="spec-row"><div class="spec-k">Background</div><div class="spec-v">Polished asphalt or dark-graphite seamless floor with a soft horizon gradient (graphite → asphalt). No props, no signage, no shadows from off-camera objects.</div></div>
+        <div class="spec-row"><div class="spec-k">Lighting</div><div class="spec-v">Top large softbox, slight rake from camera-right. <em>Single amber kicker</em> on the mast joints and solar deck edge to pick out the cyber-orange LED ring on the camera head.</div></div>
+        <div class="spec-row"><div class="spec-k">Callouts</div><div class="spec-v">Image must accommodate four mono-typed callouts in the corners: <strong>A · Camera mast · B · Solar + battery · C · Enclosure · D · Towable chassis.</strong></div></div>
+        <div class="spec-row"><div class="spec-k">Treatment</div><div class="spec-v">Catalog-grade. Sharp edges, micro-texture on the metal, panel seams readable. Real photo composited onto a graphite floor is acceptable; pure CGI must avoid plastic micro-bevels.</div></div>
+        <div class="spec-row"><div class="spec-k">Variants</div><div class="spec-v">Deliver a second pass with mast retracted (transport pose) for the "Easy relocation" feature tile.</div></div>
+      </div>
+    </div>
+
+    <div class="dodont">
+      <div class="col do">
+        <div class="h"><span class="sc-dot sc-dot--sm"></span> DO</div>
+        <ul>
+          <li>Make the four hardware regions instantly legible — mast, solar deck, enclosure, chassis with wheels &amp; coupler.</li>
+          <li>Keep the floor and background quiet enough that mono callouts read at small bento-tile scale.</li>
+          <li>Include a faint live LED on the camera head — single pixel of cyber-orange.</li>
+        </ul>
+      </div>
+      <div class="col dont">
+        <div class="h"><span class="sc-dot sc-dot--sm sc-dot--orange"></span> DON'T</div>
+        <ul>
+          <li>No white seamless. No floating-on-white isolated product cutout.</li>
+          <li>No reflective puddles, glossy showroom floors, or staged dealership setting.</li>
+          <li>No exposure of cables, fasteners, or stickers that aren't on the production unit.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 03 · WHY MOBILE TRAILERS VISUAL
+       ════════════════════════════════════════════════════════════ -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="sec-num">03</div>
+      <div class="sec-title">Why mobile trailers — the mobility frame.</div>
+      <div class="sec-meta">PLACEMENT · "WHY MOBILE" SECTION<br/><b>STORY-FRAME, NOT SPEC</b><br/>16:9 · 2560×1440 MIN</div>
+    </div>
+
+    <div class="asset">
+      <div class="asset-vis">
+        <div class="vis-reg"><span></span><span></span><span></span><span></span></div>
+        <div class="vis-tag"><span class="dot"></span> C · MOBILITY · TOW IN</div>
+
+        <div class="schematic">
+          <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+            <!-- road perspective lines -->
+            <line x1="0" y1="220" x2="200" y2="120" stroke="rgba(255,255,255,0.18)" />
+            <line x1="400" y1="220" x2="200" y2="120" stroke="rgba(255,255,255,0.18)" />
+            <line x1="100" y1="220" x2="200" y2="120" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 6" />
+            <line x1="300" y1="220" x2="200" y2="120" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 6" />
+            <!-- horizon -->
+            <line x1="0" y1="120" x2="400" y2="120" stroke="rgba(255,106,26,0.4)" stroke-dasharray="2 4" />
+            <!-- distant empty lot rectangles -->
+            <rect x="160" y="110" width="80" height="10" stroke="rgba(255,255,255,0.15)" />
+            <!-- pickup (rear three-quarter) -->
+            <rect x="120" y="150" width="70" height="35" stroke="rgba(255,255,255,0.6)" />
+            <rect x="120" y="135" width="50" height="20" stroke="rgba(255,255,255,0.6)" />
+            <circle cx="135" cy="190" r="7" />
+            <circle cx="180" cy="190" r="7" />
+            <!-- drawbar / hitch -->
+            <line x1="190" y1="172" x2="215" y2="172" stroke="rgba(255,106,26,0.7)" />
+            <!-- trailer behind, three-quarter -->
+            <rect x="215" y="155" width="90" height="30" stroke="rgba(255,255,255,0.7)" />
+            <rect x="215" y="150" width="90" height="5" stroke="rgba(255,255,255,0.5)" />
+            <!-- mast (folded down for transport) -->
+            <line x1="215" y1="148" x2="305" y2="148" stroke="rgba(255,255,255,0.5)" stroke-width="2" />
+            <circle cx="240" cy="190" r="7" />
+            <circle cx="285" cy="190" r="7" />
+            <!-- dust trail behind -->
+            <path d="M120 195 Q 80 188 40 200 Q 20 205 5 215" stroke="rgba(184,170,149,0.4)" stroke-dasharray="2 3" fill="none" />
+          </svg>
+        </div>
+
+        <div class="vis-cap">
+          <span>PICKUP TOWING TRAILER · MAST STOWED · ROLLING IN</span>
+          <span class="ratio">16:9 · 2560×1440</span>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="spec-row"><div class="spec-k">Subject</div><div class="spec-v"><strong>A pickup truck towing the trailer</strong> onto an empty future-jobsite lot. <em>Mast is stowed/folded</em> — this frame is about arrival, not surveillance.</div></div>
+        <div class="spec-row"><div class="spec-k">Framing</div><div class="spec-v">Low ground-level wide, slight three-quarter rear angle, 24 – 28 mm equivalent. Trailer is the larger object in frame, pickup is the lead. Road or unpaved lot leads the eye in.</div></div>
+        <div class="spec-row"><div class="spec-k">Background</div><div class="spec-v">An empty graded lot or fresh construction site. Far off: a single distant build, power lines, hills. Suggest "this site does not have permanent infrastructure yet."</div></div>
+        <div class="spec-row"><div class="spec-k">Lighting</div><div class="spec-v">Late afternoon, sun behind camera, long shadows leading in. Light dust kicked up by tires catches a warm rim — that dust is the only saturation in the frame.</div></div>
+        <div class="spec-row"><div class="spec-k">Motion cue</div><div class="spec-v">Subtle motion blur on the pickup's wheels and on the dust trail. The trailer itself stays sharp — it's the protagonist of the shot.</div></div>
+        <div class="spec-row"><div class="spec-k">Alt frame</div><div class="spec-v">Optional companion: high-angle drone, single trailer alone on a marked-out lot, footprint chalked on the ground — emphasising "drops anywhere."</div></div>
+        <div class="spec-row"><div class="spec-k">Overlay-safe</div><div class="spec-v">Keep the upper-third clear for the section header "Built to move with the project."</div></div>
+      </div>
+    </div>
+
+    <div class="dodont">
+      <div class="col do">
+        <div class="h"><span class="sc-dot sc-dot--sm"></span> DO</div>
+        <ul>
+          <li>Show the coupler / hitch connection — make it unmistakably towable.</li>
+          <li>Use a working white or graphite pickup. No branded vehicles, no luxury trims.</li>
+          <li>Keep the trailer's wordmark legible on the side panel.</li>
+        </ul>
+      </div>
+      <div class="col dont">
+        <div class="h"><span class="sc-dot sc-dot--sm sc-dot--orange"></span> DON'T</div>
+        <ul>
+          <li>No mast extended in this shot — that contradicts the "arrival" beat.</li>
+          <li>No highway / freeway settings — keep it field/site adjacent.</li>
+          <li>No driver visible through the windshield.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 04 · SIX USE CASE IMAGES
+       ════════════════════════════════════════════════════════════ -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="sec-num">04</div>
+      <div class="sec-title">Six use-case images — one trailer, six environments.</div>
+      <div class="sec-meta">PLACEMENT · USE CASES GRID<br/><b>SHARED TREATMENT</b><br/>4:3 · 1600×1200 EACH</div>
+    </div>
+
+    <p style="color: var(--fog); font-size: 15px; line-height: 1.65; max-width: 880px; margin: -8px 0 28px;">
+      Six tightly-related images. <strong style="color: var(--white)">Same lens, same time of day, same colour treatment</strong>
+      across all six so the row reads as a system, not a stock collage. The
+      trailer (mast extended) appears in every frame, anchored at the bottom-
+      left third. Environment changes; product does not.
+    </p>
+
+    <!-- shared rules strip -->
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border:1px solid var(--line); margin-bottom: 32px;">
+      <div style="padding:14px 18px; border-right:1px solid var(--line);"><div style="font-family: var(--font-mono); font-size:10px; letter-spacing: 0.22em; color: var(--sand); text-transform: uppercase;">Shared lens</div><div style="font-family: var(--font-display); font-size:14px; color: var(--white); margin-top: 6px;">35 mm · low three-quarter</div></div>
+      <div style="padding:14px 18px; border-right:1px solid var(--line);"><div style="font-family: var(--font-mono); font-size:10px; letter-spacing: 0.22em; color: var(--sand); text-transform: uppercase;">Shared light</div><div style="font-family: var(--font-display); font-size:14px; color: var(--white); margin-top: 6px;">~30 min before sunset · warm rake</div></div>
+      <div style="padding:14px 18px; border-right:1px solid var(--line);"><div style="font-family: var(--font-mono); font-size:10px; letter-spacing: 0.22em; color: var(--sand); text-transform: uppercase;">Trailer position</div><div style="font-family: var(--font-display); font-size:14px; color: var(--white); margin-top: 6px;">Lower-left third · mast extended</div></div>
+      <div style="padding:14px 18px;"><div style="font-family: var(--font-mono); font-size:10px; letter-spacing: 0.22em; color: var(--sand); text-transform: uppercase;">Saturation</div><div style="font-family: var(--font-display); font-size:14px; color: var(--white); margin-top: 6px;">Pulled back 15 % · sand mid-tones</div></div>
+    </div>
+
+    <div class="uc-grid">
+      <!-- 1 -->
+      <div class="uc-card">
+        <div class="uc-vis">
+          <span class="corner">UC · 01</span>
+          <span class="ratio">4:3</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 250" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <!-- crane silhouettes -->
+              <line x1="270" y1="40" x2="270" y2="180" />
+              <line x1="270" y1="60" x2="360" y2="60" />
+              <line x1="270" y1="60" x2="240" y2="80" />
+              <!-- framing lumber stacks -->
+              <rect x="170" y="170" width="80" height="40" />
+              <line x1="170" y1="180" x2="250" y2="180" />
+              <line x1="170" y1="190" x2="250" y2="190" />
+              <line x1="170" y1="200" x2="250" y2="200" />
+              <!-- trailer lower-left -->
+              <rect x="40" y="180" width="90" height="30" stroke="rgba(255,255,255,0.7)" />
+              <line x1="85" y1="178" x2="85" y2="100" stroke="rgba(255,255,255,0.7)" />
+              <rect x="73" y="92" width="24" height="10" stroke="rgba(255,106,26,0.8)" />
+              <circle cx="56" cy="215" r="5" />
+              <circle cx="115" cy="215" r="5" />
+              <!-- horizon -->
+              <line x1="0" y1="160" x2="400" y2="160" stroke="rgba(255,106,26,0.5)" stroke-dasharray="2 4" />
+            </svg>
+          </div>
+        </div>
+        <div class="uc-body">
+          <div class="uc-num">01 / CONSTRUCTION SITE</div>
+          <div class="uc-title">Active build — framing in progress.</div>
+          <div class="uc-line">Trailer parked at the site edge with framing lumber, rebar stacks, and a tower crane in the soft mid-ground. Concrete dust haze.</div>
+          <div class="uc-tags"><span class="uc-tag">CRANE</span><span class="uc-tag">REBAR</span><span class="uc-tag">DUST HAZE</span></div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="uc-card">
+        <div class="uc-vis">
+          <span class="corner">UC · 02</span>
+          <span class="ratio">4:3</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 250" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <!-- highway lane lines converging -->
+              <line x1="0" y1="220" x2="200" y2="130" stroke="rgba(255,255,255,0.18)" />
+              <line x1="400" y1="220" x2="200" y2="130" stroke="rgba(255,255,255,0.18)" />
+              <line x1="150" y1="220" x2="195" y2="135" stroke="rgba(255,106,26,0.6)" stroke-dasharray="6 8" />
+              <line x1="250" y1="220" x2="205" y2="135" stroke="rgba(255,106,26,0.6)" stroke-dasharray="6 8" />
+              <!-- overpass bar -->
+              <line x1="100" y1="130" x2="300" y2="130" stroke="rgba(255,255,255,0.3)" stroke-width="3" />
+              <!-- cones row -->
+              <polygon points="130,180 135,160 140,180" stroke="rgba(255,106,26,0.8)" />
+              <polygon points="160,180 165,160 170,180" stroke="rgba(255,106,26,0.8)" />
+              <polygon points="190,180 195,160 200,180" stroke="rgba(255,106,26,0.8)" />
+              <!-- trailer lower-left -->
+              <rect x="40" y="180" width="90" height="30" stroke="rgba(255,255,255,0.7)" />
+              <line x1="85" y1="178" x2="85" y2="100" stroke="rgba(255,255,255,0.7)" />
+              <rect x="73" y="92" width="24" height="10" stroke="rgba(255,106,26,0.8)" />
+            </svg>
+          </div>
+        </div>
+        <div class="uc-body">
+          <div class="uc-num">02 / INFRASTRUCTURE</div>
+          <div class="uc-title">Highway widening — night crew lighting up.</div>
+          <div class="uc-line">Overpass mid-ground, lane closure cones lead the eye in. Shot at blue hour as work-light spill begins. Trailer is the still anchor.</div>
+          <div class="uc-tags"><span class="uc-tag">OVERPASS</span><span class="uc-tag">LANE CONES</span><span class="uc-tag">BLUE HOUR</span></div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="uc-card">
+        <div class="uc-vis">
+          <span class="corner">UC · 03</span>
+          <span class="ratio">4:3</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 250" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <!-- rows of parked vehicles as flat rects -->
+              <rect x="140" y="155" width="36" height="18" />
+              <rect x="180" y="155" width="36" height="18" />
+              <rect x="220" y="155" width="36" height="18" />
+              <rect x="260" y="155" width="36" height="18" />
+              <rect x="300" y="155" width="36" height="18" />
+              <rect x="160" y="180" width="36" height="20" />
+              <rect x="200" y="180" width="36" height="20" />
+              <rect x="240" y="180" width="36" height="20" />
+              <rect x="280" y="180" width="36" height="20" />
+              <rect x="320" y="180" width="36" height="20" />
+              <!-- light poles -->
+              <line x1="150" y1="100" x2="150" y2="155" stroke="rgba(255,255,255,0.3)" />
+              <circle cx="150" cy="98" r="3" stroke="rgba(255,200,140,0.7)" />
+              <line x1="280" y1="100" x2="280" y2="155" stroke="rgba(255,255,255,0.3)" />
+              <circle cx="280" cy="98" r="3" stroke="rgba(255,200,140,0.7)" />
+              <!-- trailer -->
+              <rect x="40" y="180" width="90" height="30" stroke="rgba(255,255,255,0.7)" />
+              <line x1="85" y1="178" x2="85" y2="100" stroke="rgba(255,255,255,0.7)" />
+              <rect x="73" y="92" width="24" height="10" stroke="rgba(255,106,26,0.8)" />
+            </svg>
+          </div>
+        </div>
+        <div class="uc-body">
+          <div class="uc-num">03 / PARKING + FLEETS</div>
+          <div class="uc-title">Lot perimeter — fleet vehicles overnight.</div>
+          <div class="uc-line">Rows of work vehicles or new inventory recede into the frame, lit by sodium pole-lights. Trailer covers the open-perimeter corner.</div>
+          <div class="uc-tags"><span class="uc-tag">VEHICLE ROWS</span><span class="uc-tag">POLE LIGHTS</span><span class="uc-tag">PERIMETER</span></div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="uc-card">
+        <div class="uc-vis">
+          <span class="corner">UC · 04</span>
+          <span class="ratio">4:3</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 250" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <!-- empty graded lot lines -->
+              <line x1="50" y1="220" x2="350" y2="220" stroke="rgba(255,255,255,0.1)" />
+              <line x1="100" y1="200" x2="320" y2="200" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 6" />
+              <line x1="140" y1="180" x2="290" y2="180" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 6" />
+              <!-- survey stakes -->
+              <line x1="170" y1="180" x2="170" y2="165" stroke="rgba(255,106,26,0.7)" />
+              <line x1="220" y1="180" x2="220" y2="165" stroke="rgba(255,106,26,0.7)" />
+              <line x1="270" y1="180" x2="270" y2="165" stroke="rgba(255,106,26,0.7)" />
+              <!-- distant hills -->
+              <path d="M0 145 Q 100 130 200 138 Q 300 148 400 142" />
+              <!-- trailer lower-left -->
+              <rect x="40" y="180" width="90" height="30" stroke="rgba(255,255,255,0.7)" />
+              <line x1="85" y1="178" x2="85" y2="100" stroke="rgba(255,255,255,0.7)" />
+              <rect x="73" y="92" width="24" height="10" stroke="rgba(255,106,26,0.8)" />
+            </svg>
+          </div>
+        </div>
+        <div class="uc-body">
+          <div class="uc-num">04 / REAL ESTATE / LAND</div>
+          <div class="uc-title">Empty lot — pre-construction watch.</div>
+          <div class="uc-line">Survey stakes with cyber-orange ribbon mark a graded footprint. Distant hills, no buildings. The trailer is the only vertical element.</div>
+          <div class="uc-tags"><span class="uc-tag">GRADED LOT</span><span class="uc-tag">SURVEY STAKES</span><span class="uc-tag">PRE-BUILD</span></div>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="uc-card">
+        <div class="uc-vis">
+          <span class="corner">UC · 05</span>
+          <span class="ratio">4:3</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 250" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <!-- event tents (triangles) -->
+              <polygon points="170,180 200,140 230,180" />
+              <polygon points="220,180 250,140 280,180" />
+              <polygon points="270,180 300,140 330,180" />
+              <!-- crowd-control fencing line -->
+              <line x1="140" y1="195" x2="360" y2="195" stroke="rgba(255,255,255,0.25)" />
+              <line x1="140" y1="195" x2="140" y2="205" stroke="rgba(255,255,255,0.25)" />
+              <line x1="180" y1="195" x2="180" y2="205" stroke="rgba(255,255,255,0.25)" />
+              <line x1="220" y1="195" x2="220" y2="205" stroke="rgba(255,255,255,0.25)" />
+              <line x1="260" y1="195" x2="260" y2="205" stroke="rgba(255,255,255,0.25)" />
+              <line x1="300" y1="195" x2="300" y2="205" stroke="rgba(255,255,255,0.25)" />
+              <line x1="340" y1="195" x2="340" y2="205" stroke="rgba(255,255,255,0.25)" />
+              <!-- trailer lower-left -->
+              <rect x="40" y="180" width="90" height="30" stroke="rgba(255,255,255,0.7)" />
+              <line x1="85" y1="178" x2="85" y2="100" stroke="rgba(255,255,255,0.7)" />
+              <rect x="73" y="92" width="24" height="10" stroke="rgba(255,106,26,0.8)" />
+            </svg>
+          </div>
+        </div>
+        <div class="uc-body">
+          <div class="uc-num">05 / MUNICIPAL / EVENT</div>
+          <div class="uc-title">Park or plaza — event-day setup.</div>
+          <div class="uc-line">Stage scaffolding and crowd-control fencing under prep. Trailer guards the back-of-house corner. Public-works neutral.</div>
+          <div class="uc-tags"><span class="uc-tag">EVENT FENCE</span><span class="uc-tag">BACK OF HOUSE</span><span class="uc-tag">CIVIC</span></div>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="uc-card">
+        <div class="uc-vis">
+          <span class="corner">UC · 06</span>
+          <span class="ratio">4:3</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 250" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <!-- container stacks (rect grid) -->
+              <rect x="150" y="120" width="50" height="20" />
+              <rect x="200" y="120" width="50" height="20" />
+              <rect x="250" y="120" width="50" height="20" />
+              <rect x="300" y="120" width="50" height="20" />
+              <rect x="150" y="140" width="50" height="20" />
+              <rect x="200" y="140" width="50" height="20" />
+              <rect x="250" y="140" width="50" height="20" />
+              <rect x="300" y="140" width="50" height="20" />
+              <rect x="170" y="160" width="50" height="20" />
+              <rect x="220" y="160" width="50" height="20" />
+              <rect x="270" y="160" width="50" height="20" />
+              <!-- gate -->
+              <line x1="140" y1="180" x2="140" y2="210" stroke="rgba(255,255,255,0.4)" />
+              <line x1="140" y1="180" x2="160" y2="180" stroke="rgba(255,255,255,0.4)" />
+              <!-- trailer lower-left -->
+              <rect x="40" y="180" width="90" height="30" stroke="rgba(255,255,255,0.7)" />
+              <line x1="85" y1="178" x2="85" y2="100" stroke="rgba(255,255,255,0.7)" />
+              <rect x="73" y="92" width="24" height="10" stroke="rgba(255,106,26,0.8)" />
+            </svg>
+          </div>
+        </div>
+        <div class="uc-body">
+          <div class="uc-num">06 / LOGISTICS / YARD</div>
+          <div class="uc-title">Container yard — gate-side coverage.</div>
+          <div class="uc-line">Stacked containers form a horizontal pattern in the background. Trailer sits at the gate corner, watching the access lane.</div>
+          <div class="uc-tags"><span class="uc-tag">CONTAINER STACK</span><span class="uc-tag">GATE</span><span class="uc-tag">ACCESS LANE</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dodont" style="margin-top: 32px;">
+      <div class="col do">
+        <div class="h"><span class="sc-dot sc-dot--sm"></span> DO</div>
+        <ul>
+          <li>Shoot all six in the same week, same camera, same colorist — they will live as a grid and any drift will show.</li>
+          <li>Use the same trailer unit in every image. Mast height, livery, and panel weathering must match.</li>
+          <li>Keep the trailer in the same lower-left third position across all six.</li>
+        </ul>
+      </div>
+      <div class="col dont">
+        <div class="h"><span class="sc-dot sc-dot--sm sc-dot--orange"></span> DON'T</div>
+        <ul>
+          <li>No people-of-color-as-prop diversity casting tropes. If a human appears, they are a working crew member at distance, not a model.</li>
+          <li>No interior shots, no close-ups — these images live as a row of equally-weighted cards.</li>
+          <li>No overlay logos of the host site (no real client branding in frame).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 05 · HERO VIDEO CONCEPT
+       ════════════════════════════════════════════════════════════ -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="sec-num">05</div>
+      <div class="sec-title">Hero video — the silent above-fold loop.</div>
+      <div class="sec-meta">PLACEMENT · HERO SECTION<br/><b>8 – 12 SEC · LOOPS · MUTED</b><br/>16:9 · 1920×1080 · 24FPS</div>
+    </div>
+
+    <p style="color: var(--fog); font-size: 15px; line-height: 1.65; max-width: 880px; margin: -8px 0 28px;">
+      A short cinematic loop that plays behind the hero headline. Three beats,
+      muted by default, designed to read with HUD overlays sitting on top of
+      it. Hand-off includes a frame-1 still for the LCP fallback (= the hero
+      image, Section 01).
+    </p>
+
+    <div class="timeline">
+      <div class="tl-label">Beats · 10s</div>
+      <div class="tl-bar">
+        <div class="tl-track"></div>
+        <div class="tl-mark first" style="left:0%"><div class="pt"></div><div class="lab">00:00 · IN</div></div>
+        <div class="tl-mark" style="left:30%"><div class="pt"></div><div class="lab">00:03 · MAST RISE</div></div>
+        <div class="tl-mark" style="left:62%"><div class="pt"></div><div class="lab">00:06 · CAM SWEEP</div></div>
+        <div class="tl-mark last" style="left:100%"><div class="pt"></div><div class="lab">00:10 · LOOP</div></div>
+      </div>
+    </div>
+
+    <div class="sb-strip">
+      <!-- A -->
+      <div class="sb-cell">
+        <div class="sb-vis">
+          <span class="tc">00:00 — 00:03</span>
+          <span class="lens">28 mm · DRONE</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <!-- top-down jobsite framing rectangles -->
+              <rect x="60" y="60" width="280" height="120" stroke="rgba(255,255,255,0.18)" />
+              <rect x="100" y="90" width="60" height="50" stroke="rgba(255,255,255,0.12)" />
+              <rect x="180" y="100" width="80" height="50" stroke="rgba(255,255,255,0.12)" />
+              <!-- trailer top-down rect (small, growing) -->
+              <rect x="295" y="125" width="22" height="14" stroke="rgba(255,106,26,0.9)" />
+              <!-- drone arc -->
+              <path d="M40 30 Q 250 50 310 130" stroke="rgba(255,106,26,0.5)" stroke-dasharray="3 4" />
+              <polygon points="38,28 48,32 40,36" stroke="rgba(255,106,26,0.9)" />
+            </svg>
+          </div>
+        </div>
+        <div class="sb-body">
+          <div class="sb-shot">Shot A · Descend &amp; reveal</div>
+          <div class="sb-desc">Drone descends slowly toward an active jobsite from a high diagonal. Frame closes on the trailer parked at the site corner; mast retracted.</div>
+          <div class="sb-audio"><b>Audio:</b> none (muted). Light ambient design optional for unmute.</div>
+        </div>
+      </div>
+
+      <!-- B -->
+      <div class="sb-cell">
+        <div class="sb-vis">
+          <span class="tc">00:03 — 00:06</span>
+          <span class="lens">50 mm · CU</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <!-- close on mast extending -->
+              <rect x="150" y="20" width="100" height="190" stroke="rgba(255,255,255,0.18)" />
+              <line x1="200" y1="40" x2="200" y2="210" stroke="rgba(255,255,255,0.6)" stroke-width="4" />
+              <line x1="200" y1="80" x2="200" y2="40" stroke="rgba(255,255,255,0.6)" stroke-width="3" />
+              <!-- camera head emerging -->
+              <rect x="182" y="32" width="36" height="14" stroke="rgba(255,106,26,0.9)" />
+              <!-- motion arrow -->
+              <line x1="240" y1="120" x2="240" y2="50" stroke="rgba(255,106,26,0.6)" stroke-dasharray="3 3" />
+              <polygon points="237,52 240,42 243,52" stroke="rgba(255,106,26,0.9)" />
+            </svg>
+          </div>
+        </div>
+        <div class="sb-body">
+          <div class="sb-shot">Shot B · Mast rises</div>
+          <div class="sb-desc">Tight, slightly low. Telescoping segments deploy one at a time, slow-motion. Mechanical hardware texture readable; cyber-orange LED on the head wakes.</div>
+          <div class="sb-audio"><b>Audio:</b> none. Implied servo whirr if user enables sound.</div>
+        </div>
+      </div>
+
+      <!-- C -->
+      <div class="sb-cell">
+        <div class="sb-vis">
+          <span class="tc">00:06 — 00:09</span>
+          <span class="lens">85 mm · OTS</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <!-- camera head closeup -->
+              <rect x="60" y="80" width="220" height="80" stroke="rgba(255,255,255,0.5)" />
+              <!-- four lenses -->
+              <circle cx="110" cy="120" r="18" stroke="rgba(255,255,255,0.7)" />
+              <circle cx="170" cy="120" r="18" stroke="rgba(255,255,255,0.7)" />
+              <circle cx="230" cy="120" r="18" stroke="rgba(255,255,255,0.7)" />
+              <circle cx="110" cy="120" r="6" stroke="rgba(255,106,26,0.9)" />
+              <circle cx="170" cy="120" r="6" stroke="rgba(255,106,26,0.9)" />
+              <circle cx="230" cy="120" r="6" stroke="rgba(255,106,26,0.9)" />
+              <!-- pan arrow -->
+              <path d="M280 120 Q 320 120 340 100" stroke="rgba(255,106,26,0.6)" stroke-dasharray="3 3" />
+              <polygon points="337,98 343,98 340,92" stroke="rgba(255,106,26,0.9)" />
+            </svg>
+          </div>
+        </div>
+        <div class="sb-body">
+          <div class="sb-shot">Shot C · Head pans</div>
+          <div class="sb-desc">Over-shoulder of the camera head, slow horizontal pan. Lenses catch warm rim light. HUD overlay "ZONE 2 · MOTION" enters from frame-right.</div>
+          <div class="sb-audio"><b>Audio:</b> none. HUD beep only on unmute.</div>
+        </div>
+      </div>
+
+      <!-- D -->
+      <div class="sb-cell">
+        <div class="sb-vis">
+          <span class="tc">00:09 — 00:10</span>
+          <span class="lens">28 mm · WIDE</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <!-- final wide identical to opening, locking the loop -->
+              <line x1="0" y1="160" x2="400" y2="160" stroke="rgba(255,106,26,0.4)" stroke-dasharray="2 4" />
+              <rect x="60" y="140" width="14" height="20" stroke="rgba(255,255,255,0.15)" />
+              <rect x="80" y="132" width="22" height="28" stroke="rgba(255,255,255,0.15)" />
+              <rect x="280" y="138" width="16" height="22" stroke="rgba(255,255,255,0.15)" />
+              <rect x="150" y="170" width="160" height="45" stroke="rgba(255,255,255,0.55)" />
+              <line x1="232" y1="170" x2="232" y2="40" stroke="rgba(255,255,255,0.55)" />
+              <rect x="214" y="32" width="36" height="14" stroke="rgba(255,106,26,0.9)" />
+              <circle cx="172" cy="220" r="8" />
+              <circle cx="290" cy="220" r="8" />
+            </svg>
+          </div>
+        </div>
+        <div class="sb-body">
+          <div class="sb-shot">Shot D · Hold &amp; loop</div>
+          <div class="sb-desc">Pull back to the establishing wide. Hold one beat to match the Section 01 hero still exactly — the still is the freeze-frame fallback.</div>
+          <div class="sb-audio"><b>Audio:</b> none. Loop point.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="asset" style="margin-top: 32px;">
+      <div class="spec">
+        <div class="spec-row"><div class="spec-k">Color grade</div><div class="spec-v">Asphalt blacks lifted 8 – 12 %; warm rim allowed only in the upper-right quadrant. No global teal/orange. <em>Final beat must match the hero still exactly.</em></div></div>
+        <div class="spec-row"><div class="spec-k">Motion</div><div class="spec-v">Loop is seamless — frame 240 must equal frame 0. Mast rise is the only kinetic beat; the rest is slow drift.</div></div>
+        <div class="spec-row"><div class="spec-k">Audio</div><div class="spec-v"><strong>Muted by default.</strong> Optional sound design for unmute, but the video must communicate fully silent.</div></div>
+        <div class="spec-row"><div class="spec-k">Performance</div><div class="spec-v">Deliver HEVC + AV1 at &lt; 1.8 MB for 10 s. Poster image = Section 01 hero still. Autoplay on desktop only; mobile uses the still.</div></div>
+      </div>
+      <div class="spec">
+        <div class="spec-row"><div class="spec-k">Safe zones</div><div class="spec-v">Upper-left 28 % stays clear for the H1; right edge clear for the HUD chip. The mast must thread between these zones — frame composition is constrained.</div></div>
+        <div class="spec-row"><div class="spec-k">Overlay graphics</div><div class="spec-v">All HUD elements are added in post by the web team — do not bake them into the video. Provide a clean plate.</div></div>
+        <div class="spec-row"><div class="spec-k">Fallback</div><div class="spec-v">If prefers-reduced-motion is set: hold the final frame, no loop.</div></div>
+        <div class="spec-row"><div class="spec-k">Deliverables</div><div class="spec-v">Master ProRes 4444 · web HEVC · web AV1 · still PNG (= hero image) · alpha plate of mast rise for future use.</div></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 06 · 30–45s MARKETING VIDEO
+       ════════════════════════════════════════════════════════════ -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="sec-num">06</div>
+      <div class="sec-title">Marketing video — the 30 – 45 second story.</div>
+      <div class="sec-meta">PLACEMENT · "SEE HOW IT WORKS" · LANDING<br/><b>30 – 45 SEC · WITH SOUND</b><br/>16:9 + 9:16 + 1:1 CUTS</div>
+    </div>
+
+    <p style="color: var(--fog); font-size: 15px; line-height: 1.65; max-width: 880px; margin: -8px 0 28px;">
+      Eight beats. One trailer, one day on a working LA jobsite, from arrival
+      to late-night standalone monitoring. Ends with the wordmark and a single
+      CTA card. Cuts down cleanly into 9:16 social and 1:1 paid units —
+      every beat is composed for those reframes from the start.
+    </p>
+
+    <div class="timeline">
+      <div class="tl-label">Story · 40s</div>
+      <div class="tl-bar">
+        <div class="tl-track"></div>
+        <div class="tl-mark first" style="left:0%"><div class="pt"></div><div class="lab">00 · DAWN</div></div>
+        <div class="tl-mark" style="left:14%"><div class="pt"></div><div class="lab">06 · ARRIVAL</div></div>
+        <div class="tl-mark" style="left:28%"><div class="pt"></div><div class="lab">11 · DEPLOY</div></div>
+        <div class="tl-mark" style="left:46%"><div class="pt"></div><div class="lab">18 · LIVE</div></div>
+        <div class="tl-mark" style="left:62%"><div class="pt"></div><div class="lab">25 · DUSK</div></div>
+        <div class="tl-mark" style="left:78%"><div class="pt"></div><div class="lab">31 · MONTAGE</div></div>
+        <div class="tl-mark" style="left:92%"><div class="pt"></div><div class="lab">37 · REMOTE</div></div>
+        <div class="tl-mark last" style="left:100%"><div class="pt"></div><div class="lab">40 · MARK</div></div>
+      </div>
+    </div>
+
+    <!-- Storyboard row 1 -->
+    <div class="sb-strip">
+      <div class="sb-cell">
+        <div class="sb-vis">
+          <span class="tc">00:00 — 00:06</span>
+          <span class="lens">35 mm · LOCKED</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <line x1="0" y1="145" x2="400" y2="145" stroke="rgba(255,106,26,0.5)" stroke-dasharray="2 4" />
+              <rect x="60" y="155" width="40" height="50" stroke="rgba(255,255,255,0.15)" />
+              <rect x="120" y="160" width="100" height="50" stroke="rgba(255,255,255,0.12)" />
+              <rect x="240" y="150" width="70" height="60" stroke="rgba(255,255,255,0.15)" />
+            </svg>
+          </div>
+        </div>
+        <div class="sb-body">
+          <div class="sb-shot">01 · Cold open · Empty site</div>
+          <div class="sb-desc">Dawn. A graded jobsite lit by first sun. No people. No trailer yet. Holds 2 beats — the problem space.</div>
+          <div class="sb-audio"><b>Audio:</b> wind, distant freeway. No music.</div>
+        </div>
+      </div>
+
+      <div class="sb-cell">
+        <div class="sb-vis">
+          <span class="tc">00:06 — 00:11</span>
+          <span class="lens">24 mm · TRACKING</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <line x1="0" y1="220" x2="200" y2="120" stroke="rgba(255,255,255,0.15)" />
+              <line x1="400" y1="220" x2="200" y2="120" stroke="rgba(255,255,255,0.15)" />
+              <rect x="120" y="150" width="70" height="35" stroke="rgba(255,255,255,0.6)" />
+              <line x1="190" y1="172" x2="215" y2="172" stroke="rgba(255,106,26,0.7)" />
+              <rect x="215" y="155" width="90" height="30" stroke="rgba(255,255,255,0.7)" />
+              <circle cx="135" cy="190" r="6" />
+              <circle cx="180" cy="190" r="6" />
+              <circle cx="240" cy="190" r="6" />
+              <circle cx="285" cy="190" r="6" />
+              <path d="M120 195 Q 80 188 40 200" stroke="rgba(184,170,149,0.4)" stroke-dasharray="2 3" />
+            </svg>
+          </div>
+        </div>
+        <div class="sb-body">
+          <div class="sb-shot">02 · Pickup rolls in towing the trailer</div>
+          <div class="sb-desc">Side-track of the truck arriving. Dust kicks. Mast still folded. Reuses the "Why mobile" composition.</div>
+          <div class="sb-audio"><b>Audio:</b> diesel idle in, music sub-bass enters.</div>
+        </div>
+      </div>
+
+      <div class="sb-cell">
+        <div class="sb-vis">
+          <span class="tc">00:11 — 00:18</span>
+          <span class="lens">50 mm · CU SEQ</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <rect x="80" y="80" width="240" height="120" stroke="rgba(255,255,255,0.18)" />
+              <line x1="200" y1="200" x2="200" y2="50" stroke="rgba(255,255,255,0.6)" stroke-width="3" />
+              <line x1="200" y1="120" x2="200" y2="50" stroke="rgba(255,255,255,0.6)" stroke-width="2" />
+              <rect x="180" y="42" width="40" height="14" stroke="rgba(255,106,26,0.9)" />
+              <circle cx="200" cy="38" r="3" stroke="rgba(54,211,153,0.8)" />
+              <line x1="240" y1="120" x2="240" y2="60" stroke="rgba(255,106,26,0.6)" stroke-dasharray="3 3" />
+            </svg>
+          </div>
+        </div>
+        <div class="sb-body">
+          <div class="sb-shot">03 · Deploy · Mast rises</div>
+          <div class="sb-desc">Three quick CUs: outrigger foot plants, solar deck unfolds, mast extends. Live LED ticks green. Same motion as Hero Video Shot B but cut tighter.</div>
+          <div class="sb-audio"><b>Audio:</b> mechanical clunks · servo hum · LED tick.</div>
+        </div>
+      </div>
+
+      <div class="sb-cell">
+        <div class="sb-vis">
+          <span class="tc">00:18 — 00:25</span>
+          <span class="lens">SCREEN INSERT</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <rect x="40" y="40" width="320" height="150" stroke="rgba(255,255,255,0.3)" />
+              <line x1="200" y1="40" x2="200" y2="190" stroke="rgba(255,255,255,0.15)" />
+              <line x1="40" y1="115" x2="360" y2="115" stroke="rgba(255,255,255,0.15)" />
+              <text x="60" y="60" fill="rgba(255,106,26,0.9)" font-family="JetBrains Mono" font-size="9">CAM A · LIVE</text>
+              <text x="220" y="60" fill="rgba(184,170,149,0.7)" font-family="JetBrains Mono" font-size="9">CAM B · LIVE</text>
+              <text x="60" y="135" fill="rgba(184,170,149,0.7)" font-family="JetBrains Mono" font-size="9">CAM C · LIVE</text>
+              <text x="220" y="135" fill="rgba(255,106,26,0.9)" font-family="JetBrains Mono" font-size="9">CAM D · MOTION</text>
+              <rect x="220" y="125" width="60" height="30" stroke="rgba(255,106,26,0.6)" />
+            </svg>
+          </div>
+        </div>
+        <div class="sb-body">
+          <div class="sb-shot">04 · Going live · Multi-cam grid</div>
+          <div class="sb-desc">Cut to the operator's screen — four feeds populate one by one, "MOTION · ZONE 2" pulses in CAM D. Real footage from the trailer's cams.</div>
+          <div class="sb-audio"><b>Audio:</b> soft system tone on each feed. Music opens up.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Storyboard row 2 -->
+    <div class="sb-strip" style="margin-top: 16px;">
+      <div class="sb-cell">
+        <div class="sb-vis">
+          <span class="tc">00:25 — 00:31</span>
+          <span class="lens">35 mm · TIMELAPSE</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <!-- two-tone sky transition -->
+              <rect x="0" y="0" width="200" height="120" stroke="rgba(255,106,26,0.5)" />
+              <rect x="200" y="0" width="200" height="120" stroke="rgba(110,140,200,0.5)" />
+              <line x1="0" y1="120" x2="400" y2="120" stroke="rgba(255,255,255,0.2)" />
+              <rect x="150" y="135" width="100" height="35" stroke="rgba(255,255,255,0.7)" />
+              <line x1="200" y1="135" x2="200" y2="40" stroke="rgba(255,255,255,0.7)" />
+              <rect x="180" y="32" width="40" height="14" stroke="rgba(255,106,26,0.9)" />
+              <circle cx="200" cy="28" r="3" stroke="rgba(54,211,153,0.8)" />
+            </svg>
+          </div>
+        </div>
+        <div class="sb-body">
+          <div class="sb-shot">05 · Dusk to dark · Timelapse</div>
+          <div class="sb-desc">Locked wide on the trailer. Sun sets, work-lights come on, crew leaves. The trailer stays — the only running thing in frame.</div>
+          <div class="sb-audio"><b>Audio:</b> ambient compresses, music holds a pad.</div>
+        </div>
+      </div>
+
+      <div class="sb-cell">
+        <div class="sb-vis">
+          <span class="tc">00:31 — 00:37</span>
+          <span class="lens">QUICK CUTS · 6×</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <rect x="20" y="40" width="115" height="65" />
+              <rect x="142" y="40" width="115" height="65" />
+              <rect x="264" y="40" width="115" height="65" />
+              <rect x="20" y="115" width="115" height="65" />
+              <rect x="142" y="115" width="115" height="65" />
+              <rect x="264" y="115" width="115" height="65" />
+              <text x="30" y="58" fill="rgba(255,106,26,0.9)" font-family="JetBrains Mono" font-size="9">UC 01</text>
+              <text x="152" y="58" fill="rgba(255,106,26,0.9)" font-family="JetBrains Mono" font-size="9">UC 02</text>
+              <text x="274" y="58" fill="rgba(255,106,26,0.9)" font-family="JetBrains Mono" font-size="9">UC 03</text>
+              <text x="30" y="133" fill="rgba(255,106,26,0.9)" font-family="JetBrains Mono" font-size="9">UC 04</text>
+              <text x="152" y="133" fill="rgba(255,106,26,0.9)" font-family="JetBrains Mono" font-size="9">UC 05</text>
+              <text x="274" y="133" fill="rgba(255,106,26,0.9)" font-family="JetBrains Mono" font-size="9">UC 06</text>
+            </svg>
+          </div>
+        </div>
+        <div class="sb-body">
+          <div class="sb-shot">06 · Use-case montage</div>
+          <div class="sb-desc">Six 1-second cuts mirroring the use-case stills: construction → infra → parking → lot → municipal → logistics. Trailer in every frame.</div>
+          <div class="sb-audio"><b>Audio:</b> percussive cuts on each beat. Music peak.</div>
+        </div>
+      </div>
+
+      <div class="sb-cell">
+        <div class="sb-vis">
+          <span class="tc">00:37 — 00:40</span>
+          <span class="lens">PHONE INSERT</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <!-- phone in hand -->
+              <rect x="150" y="40" width="100" height="170" rx="14" stroke="rgba(255,255,255,0.4)" />
+              <rect x="160" y="55" width="80" height="50" stroke="rgba(255,106,26,0.8)" />
+              <line x1="160" y1="120" x2="240" y2="120" stroke="rgba(255,255,255,0.2)" />
+              <line x1="160" y1="135" x2="240" y2="135" stroke="rgba(255,255,255,0.2)" />
+              <line x1="160" y1="150" x2="240" y2="150" stroke="rgba(255,255,255,0.2)" />
+              <!-- background blur of city -->
+              <line x1="0" y1="70" x2="150" y2="70" stroke="rgba(255,255,255,0.08)" />
+              <line x1="0" y1="100" x2="150" y2="100" stroke="rgba(255,255,255,0.08)" />
+              <line x1="250" y1="70" x2="400" y2="70" stroke="rgba(255,255,255,0.08)" />
+              <line x1="250" y1="100" x2="400" y2="100" stroke="rgba(255,255,255,0.08)" />
+            </svg>
+          </div>
+        </div>
+        <div class="sb-body">
+          <div class="sb-shot">07 · Remote watch</div>
+          <div class="sb-desc">A hand holds a phone — the SiteCommand mobile view, live feed of the same trailer. Background is night LA out of focus. Implies "from anywhere."</div>
+          <div class="sb-audio"><b>Audio:</b> single notification tone. Music recedes.</div>
+        </div>
+      </div>
+
+      <div class="sb-cell">
+        <div class="sb-vis">
+          <span class="tc">00:40 — 00:43</span>
+          <span class="lens">WORDMARK</span>
+          <div class="schematic">
+            <svg class="sch-svg" viewBox="0 0 400 230" fill="none" stroke="rgba(184,170,149,0.4)" stroke-width="1">
+              <rect x="80" y="80" width="240" height="70" stroke="rgba(0,0,0,0)" />
+              <text x="200" y="110" fill="rgba(255,255,255,0.95)" font-family="Space Grotesk" font-size="22" font-weight="600" text-anchor="middle" letter-spacing="1">SITECOMMAND</text>
+              <text x="200" y="130" fill="rgba(255,106,26,0.9)" font-family="JetBrains Mono" font-size="9" text-anchor="middle" letter-spacing="3">COMMAND EVERY JOBSITE.</text>
+              <line x1="160" y1="175" x2="240" y2="175" stroke="rgba(255,106,26,0.9)" />
+              <text x="200" y="195" fill="rgba(255,106,26,0.9)" font-family="JetBrains Mono" font-size="8" text-anchor="middle" letter-spacing="3">REQUEST A QUOTE →</text>
+            </svg>
+          </div>
+        </div>
+        <div class="sb-body">
+          <div class="sb-shot">08 · Endmark</div>
+          <div class="sb-desc">Wordmark fades in on asphalt black. Tagline "Command every jobsite." with a single cyber-orange CTA underline. Hold 3 seconds.</div>
+          <div class="sb-audio"><b>Audio:</b> low orange tone resolves. Silence on CTA.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="asset" style="margin-top: 32px;">
+      <div class="spec">
+        <div class="spec-row"><div class="spec-k">Tone</div><div class="spec-v"><strong>Confident, technical, restrained.</strong> Construction-tech, not consumer security. The trailer is the protagonist; the operator is a hand and a phone.</div></div>
+        <div class="spec-row"><div class="spec-k">Music</div><div class="spec-v">Single track. Mid-tempo, percussive, minor key. Builds at "going live" (00:18), peaks on the montage (00:31), resolves on the endmark. No vocals.</div></div>
+        <div class="spec-row"><div class="spec-k">Sound design</div><div class="spec-v">Real on-set ambient, mechanical foley for the mast, soft system tones for the screen inserts. <em>No whooshes, no risers, no swells.</em></div></div>
+        <div class="spec-row"><div class="spec-k">Voiceover</div><div class="spec-v"><strong>None.</strong> Story carries on visuals, sound, and one closing mono caption. If marketing needs copy, add lower-third mono captions only — no narration.</div></div>
+      </div>
+      <div class="spec">
+        <div class="spec-row"><div class="spec-k">Reframes</div><div class="spec-v">Every wide is composed with center-stage product so it survives 9:16 and 1:1 crops. Deliver three master cuts, not three shoots.</div></div>
+        <div class="spec-row"><div class="spec-k">Lower-thirds</div><div class="spec-v">Mono captions, ALL CAPS, cyber-orange kicker + bone text, no boxes. Maximum 5 across the cut.</div></div>
+        <div class="spec-row"><div class="spec-k">Captions</div><div class="spec-v">Hard-burn English on the social cuts. Web embed uses muted VTT track.</div></div>
+        <div class="spec-row"><div class="spec-k">Deliverables</div><div class="spec-v">16:9 master · 9:16 social · 1:1 paid · 6-sec teaser · still endmark PNG · audio stem (music + SFX).</div></div>
+      </div>
+    </div>
+
+    <div class="dodont" style="margin-top: 8px;">
+      <div class="col do">
+        <div class="h"><span class="sc-dot sc-dot--sm"></span> DO</div>
+        <ul>
+          <li>Shoot one trailer, one day, one site (with a second day for the montage). Continuity is the production.</li>
+          <li>Treat the mast-rise as the hero moment — the cut should land on it.</li>
+          <li>End on the wordmark + one CTA — never trail off into a pile of features.</li>
+        </ul>
+      </div>
+      <div class="col dont">
+        <div class="h"><span class="sc-dot sc-dot--sm sc-dot--orange"></span> DON'T</div>
+        <ul>
+          <li>No voiceover. No stat overlays counting up. No spinning 3D product turntables.</li>
+          <li>No screen-recording UI montage that doesn't match the real product.</li>
+          <li>No stock "thief in hoodie" surveillance trope. We are construction tech.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ──────────────── FOOTER ──────────────── -->
+  <section class="sec" style="margin-top: 96px;">
+    <div class="doc-rule doc-rule-strong"></div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; padding: 32px 0 0;">
+      <div>
+        <div class="sec-num" style="margin-bottom: 12px;">Next</div>
+        <div class="sec-title" style="font-size: 22px;">Production handoff.</div>
+        <p style="color: var(--fog); font-size: 13.5px; line-height: 1.55; margin-top: 10px;">
+          Locate one LA trailer unit, one active jobsite + one empty future-build lot, one operator hand-model. Photographer and DP brief off this doc verbatim.
+        </p>
+      </div>
+      <div>
+        <div class="sec-num" style="margin-bottom: 12px; color: var(--sand);">Sequencing</div>
+        <div class="sec-title" style="font-size: 22px;">Stills first, then video.</div>
+        <p style="color: var(--fog); font-size: 13.5px; line-height: 1.55; margin-top: 10px;">
+          Capture the hero still + the six use-case stills in week 1 so the website ships. Video assets follow in week 2 sharing the same trailer + crew.
+        </p>
+      </div>
+      <div>
+        <div class="sec-num" style="margin-bottom: 12px; color: var(--live);">Owner</div>
+        <div class="sec-title" style="font-size: 22px;">Brand + producer · LA.</div>
+        <p style="color: var(--fog); font-size: 13.5px; line-height: 1.55; margin-top: 10px;">
+          Brand owns colour and grade. Producer owns schedule, location, talent. This brief is the contract between them.
+        </p>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em; color: var(--steel); text-transform: uppercase;">
+      <div>SITECOMMAND · LOS ANGELES</div>
+      <div>VISUAL ASSET DIRECTION · REV 01 · MAY 2026</div>
+      <div>END OF BRIEF</div>
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>

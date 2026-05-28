@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SiteCommand — Visual Direction (Print)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    background: #1a1a1a;
+    font-family: 'Manrope', system-ui, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    color: #e7e9ec;
+  }
+
+  /* Page chrome (screen view) */
+  .print-doc {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 40px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .page {
+    background: #07080a;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+    position: relative;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  .page-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 28px 40px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #6b7280;
+  }
+  .page-header .num { color: #ff6a1a; }
+  .page-header .title { color: #f5f6f7; font-family: 'Space Grotesk', sans-serif; font-size: 15px; letter-spacing: -0.005em; text-transform: none; font-weight: 500; }
+
+  /* Title page */
+  .cover {
+    min-height: 1100px;
+    padding: 80px 64px;
+    background:
+      radial-gradient(1200px 600px at 20% -10%, rgba(255,106,26,0.08), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(255,255,255,0.04), transparent 60%),
+      linear-gradient(180deg, #0b0d10 0%, #07080a 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #e7e9ec;
+    position: relative;
+  }
+  .cover h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 110px; line-height: 0.92; letter-spacing: -0.035em;
+    font-weight: 500; color: #f5f6f7; margin: 0;
+  }
+  .cover h1 span { color: #ff6a1a; }
+  .cover .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.22em; color: #6b7280; line-height: 1.9; }
+  .cover .contents {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 64px;
+  }
+  .toc-card {
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 22px 22px 22px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.005));
+  }
+  .toc-card .n { font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.22em; color:#ff6a1a; }
+  .toc-card .t { font-family:'Space Grotesk', sans-serif; font-size:20px; color:#f5f6f7; margin-top: 10px; letter-spacing:-0.02em; }
+  .toc-card .d { font-size:13px; color:#9aa1ab; margin-top: 8px; line-height:1.5; }
+
+  /* The artboard scale wrapper:
+     real artboards are sized to large pixel dims (eg 1440 wide).
+     We render them at native size then `zoom:` them down to fit the page.
+     `zoom` participates in layout, so multi-page tall artboards paginate
+     correctly across pages (unlike `transform: scale`). */
+  .artboard-wrap {
+    background: #07080a;
+  }
+  .ab {
+    /* native artboard size set inline */
+  }
+  /* Per-page zoom factors so artboards fit print pages comfortably */
+  .zoom-desktop { zoom: 0.55; }
+  .zoom-mobile  { zoom: 0.95; }
+  .zoom-hero    { zoom: 0.78; }
+  .zoom-bento   { zoom: 0.83; }
+  .zoom-form    { zoom: 0.83; }
+  .zoom-style   { zoom: 0.83; }
+
+  /* Mobile "device" wrapper used inside the canvas */
+  .device-mobile {
+    background: #07080a;
+    border-radius: 38px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 9px #1a1a1a, inset 0 0 0 10px #2a2a2a;
+    padding: 14px 4px 4px;
+    margin: 0 auto;
+  }
+  .device-mobile-inner {
+    border-radius: 28px;
+    overflow: hidden;
+    background: #07080a;
+    height: 100%;
+  }
+
+  /* Cover sized to match the page so it fills exactly one print page */
+  @media screen {
+    .page { border-radius: 2px; }
+  }
+
+  /* PRINT */
+  @page {
+    size: 11in 14in;
+    margin: 0;
+  }
+  @media print {
+    html, body { background: #07080a; }
+    .print-doc { max-width: none; margin: 0; padding: 0; gap: 0; }
+    .page { box-shadow: none; border-radius: 0; }
+    .page-header { padding: 18px 28px 12px; }
+    .cover { min-height: 14in; padding: 0.8in 0.7in; }
+  }
+</style>
+</head>
+<body>
+
+<div class="print-doc" id="doc">
+  <!-- pages injected by JS -->
+</div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- Skip design-canvas.jsx — we render artboards directly -->
+<script type="text/babel" src="primitives.jsx"></script>
+<script type="text/babel" src="artboard-style.jsx"></script>
+<script type="text/babel" src="artboard-hero.jsx"></script>
+<script type="text/babel" src="artboard-bento.jsx"></script>
+<script type="text/babel" src="artboard-form.jsx"></script>
+<script type="text/babel" src="artboard-desktop.jsx"></script>
+<script type="text/babel" src="artboard-mobile.jsx"></script>
+
+<script type="text/babel">
+  const Cover = () => (
+    <div className="page cover">
+      <div>
+        <div className="meta" style={{display:'flex', justifyContent:'space-between'}}>
+          <span style={{color:'#ff6a1a'}}>HOMEPAGE · V.01</span>
+          <span>2026 · LOS ANGELES, CA</span>
+        </div>
+        <div style={{marginTop:48}}>
+          <Logo scale={1.4} />
+        </div>
+      </div>
+
+      <div>
+        <div className="meta" style={{marginBottom:18}}>Mobile Surveillance Trailers · Los Angeles</div>
+        <h1>
+          Command<br/>Every Jobsite.<br/>
+          <span>From Anywhere.</span>
+        </h1>
+        <p style={{fontSize:18, color:'#9aa1ab', maxWidth:680, marginTop:32, lineHeight:1.55}}>
+          Rent or buy mobile surveillance trailers built to secure construction sites,
+          monitor project progress, and give teams live visibility across Los Angeles.
+        </p>
+
+        <div className="contents">
+          {[
+            {n:'01', t:'Desktop home', d:'Full one-page site, all sections.'},
+            {n:'02', t:'Mobile home', d:'Mobile-optimized vertical flow.'},
+            {n:'03', t:'Hero close-up', d:'Headline + live command HUD.'},
+            {n:'04', t:'Product bento', d:'Hardware features grid.'},
+            {n:'05', t:'Lead form', d:'4-step quote request.'},
+            {n:'06', t:'Visual style board', d:'Color · type · components · icons.'},
+          ].map(s => (
+            <div className="toc-card" key={s.n}>
+              <div className="n">{s.n}</div>
+              <div className="t">{s.t}</div>
+              <div className="d">{s.d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="meta" style={{display:'flex', justifyContent:'space-between'}}>
+        <span>SITECOMMAND, INC.</span>
+        <span style={{color:'#19e68c'}}>● APPROVED FOR REVIEW</span>
+      </div>
+    </div>
+  );
+
+  const Page = ({ num, title, sub, children, zoomClass, abWidth, abHeight, wrap }) => {
+    // Compute scaled height so the page reserves correct vertical space.
+    const zoomMap = {
+      'zoom-desktop': 0.55,
+      'zoom-mobile':  0.95,
+      'zoom-hero':    0.78,
+      'zoom-bento':   0.83,
+      'zoom-form':    0.83,
+      'zoom-style':   0.83,
+    };
+    const z = zoomMap[zoomClass] || 1;
+    return (
+      <div className="page">
+        <div className="page-header">
+          <div><span className="num">{num}</span> &nbsp;·&nbsp; <span className="title">{title}</span></div>
+          <div>{sub}</div>
+        </div>
+        <div className="artboard-wrap" style={{ padding: 24 }}>
+          <div className={zoomClass} style={{ width: abWidth, margin:'0 auto' }}>
+            {wrap ? wrap(children) : <div className="ab" style={{ width: abWidth, minHeight: abHeight }}>{children}</div>}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const App = () => (
+    <>
+      <Cover />
+
+      <Page num="01" title="Desktop · Full Homepage" sub="1440 × 6600 · scaled" zoomClass="zoom-desktop" abWidth={1440} abHeight={6600}>
+        <DesktopHome />
+      </Page>
+
+      <Page num="02" title="Mobile · Full Homepage" sub="420 × 3400 · scaled" zoomClass="zoom-mobile" abWidth={420} abHeight={3400}
+        wrap={(c)=>(
+          <div className="device-mobile" style={{width:420}}>
+            <div className="device-mobile-inner">{c}</div>
+          </div>
+        )}
+      >
+        <MobileHome />
+      </Page>
+
+      <Page num="03" title="Hero close-up" sub="1440 × 960" zoomClass="zoom-hero" abWidth={1440} abHeight={960}>
+        <HeroCloseup />
+      </Page>
+
+      <Page num="04" title="Product bento grid" sub="1280 × 1200" zoomClass="zoom-bento" abWidth={1280} abHeight={1200}>
+        <BentoGrid />
+      </Page>
+
+      <Page num="05" title="Lead form / Project intake" sub="1280 × 1100" zoomClass="zoom-form" abWidth={1280} abHeight={1100}>
+        <LeadForm />
+      </Page>
+
+      <Page num="06" title="Visual Style Board" sub="1280 × 2520" zoomClass="zoom-style" abWidth={1280} abHeight={2520}>
+        <StyleBoard />
+      </Page>
+    </>
+  );
+
+  ReactDOM.createRoot(document.getElementById('doc')).render(<App />);
+
+  // Auto-print: wait for fonts + Babel + a safety delay.
+  (async () => {
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch(e) {}
+    // Allow Babel to transpile + React to paint
+    await new Promise(r => setTimeout(r, 1500));
+    window.print();
+  })();
+</script>
+</body>
+</html>

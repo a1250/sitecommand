@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SiteCommand — Visual Direction</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+<style>
+  html, body { margin:0; padding:0; background:#f0eee9; }
+  body { font-family: 'Manrope', system-ui, sans-serif; }
+  /* Mobile artboard rounded "device" container */
+  .device-mobile {
+    background: #07080a;
+    border-radius: 38px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 9px #1a1a1a, inset 0 0 0 10px #2a2a2a;
+    padding: 14px 4px 4px;
+  }
+  .device-mobile-inner {
+    border-radius: 28px;
+    overflow: hidden;
+    background: #07080a;
+    height: 100%;
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="primitives.jsx"></script>
+<script type="text/babel" src="artboard-style.jsx"></script>
+<script type="text/babel" src="artboard-hero.jsx"></script>
+<script type="text/babel" src="artboard-bento.jsx"></script>
+<script type="text/babel" src="artboard-form.jsx"></script>
+<script type="text/babel" src="artboard-desktop.jsx"></script>
+<script type="text/babel" src="artboard-mobile.jsx"></script>
+
+<script type="text/babel">
+  const App = () => (
+    <DesignCanvas title="SiteCommand" subtitle="Mobile surveillance trailers · Los Angeles">
+      <DCSection id="primary" title="Homepage" subtitle="Rent or buy mobile surveillance trailers · Los Angeles">
+        <DCArtboard id="desktop" label="01 · Desktop home (full page)" width={1440} height={6600}>
+          <DesktopHome />
+        </DCArtboard>
+        <DCArtboard id="mobile" label="02 · Mobile home" width={420} height={3400}>
+          <div className="device-mobile" style={{height:'100%'}}>
+            <div className="device-mobile-inner">
+              <MobileHome />
+            </div>
+          </div>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="zoom" title="Section close-ups" subtitle="Hero · product bento · lead form">
+        <DCArtboard id="hero" label="03 · Hero close-up" width={1440} height={960}>
+          <HeroCloseup />
+        </DCArtboard>
+        <DCArtboard id="bento" label="04 · Product bento grid" width={1280} height={1200}>
+          <BentoGrid />
+        </DCArtboard>
+        <DCArtboard id="form" label="05 · Lead form / project intake" width={1280} height={1100}>
+          <LeadForm />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="system" title="Visual style board" subtitle="Colors · typography · components · icons · spacing">
+        <DCArtboard id="style" label="06 · Style board" width={1280} height={2520}>
+          <StyleBoard />
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

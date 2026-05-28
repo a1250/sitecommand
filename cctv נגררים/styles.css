@@ -1,0 +1,266 @@
+/* SiteCommand — premium industrial design system */
+
+:root {
+  /* Surfaces */
+  --asphalt: #0B0D0F;
+  --asphalt-2: #0e1115;
+  --graphite: #12161B;
+  --graphite-2: #181D23;
+  --titanium: #242A32;
+  --steel: #3A4048;
+  --concrete: #6F7680;
+  --fog: #A8ADB4;
+  --bone: #F3F4F1;
+  --white: #F3F4F1;
+
+  /* Accents */
+  --cyber: #FF6A1A;
+  --cyber-2: #E85A12;
+  --cyber-deep: #C0480A;
+  --sand: #B8AA95;            /* concrete / titanium warmth */
+  --amber: #DFA35A;           /* soft amber */
+  --live: #36D399;
+  --live-glow: rgba(54, 211, 153, 0.45);
+
+  /* Lines */
+  --line: rgba(255,255,255,0.07);
+  --line-strong: rgba(255,255,255,0.14);
+  --line-soft: rgba(255,255,255,0.04);
+  --line-sand: rgba(184, 170, 149, 0.16);
+
+  /* Type */
+  --font-display: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Manrope', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+
+/* ------------------- ARTBOARD BASE ------------------- */
+
+.sc {
+  font-family: var(--font-body);
+  color: var(--bone);
+  background: var(--asphalt);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+
+.sc * { box-sizing: border-box; }
+
+.sc h1, .sc h2, .sc h3, .sc h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--white);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.sc p { margin: 0; }
+
+/* Asphalt grain background — subtle, never sloppy */
+.sc-grain {
+  background:
+    radial-gradient(1200px 600px at 20% -10%, rgba(255,106,26,0.06), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(255,255,255,0.03), transparent 60%),
+    linear-gradient(180deg, #0b0d10 0%, #07080a 100%);
+}
+
+.sc-noise::before {
+  content:'';
+  position:absolute; inset:0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.85 0 0 0 0 0.9 0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  pointer-events:none;
+  mix-blend-mode: overlay;
+  opacity:0.5;
+}
+
+/* ------------------- MONO LABELS / KICKERS ------------------- */
+
+.sc-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+
+.sc-kicker--orange { color: var(--cyber); }
+.sc-kicker--sand { color: var(--sand); }
+.sc-kicker--amber { color: var(--amber); }
+.sc-kicker--white { color: var(--white); }
+.sc-kicker--muted { color: var(--concrete); }
+
+.sc-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fog);
+  padding: 5px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.02);
+}
+
+/* Live dot */
+.sc-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 0 3px rgba(25,230,140,0.18), 0 0 12px var(--live-glow);
+  display: inline-block;
+}
+.sc-dot--sm { width:5px; height:5px; }
+.sc-dot--orange { background: var(--cyber); box-shadow: 0 0 0 3px rgba(255,106,26,0.18), 0 0 10px rgba(255,106,26,0.4); }
+
+/* ------------------- BUTTONS ------------------- */
+
+.sc-btn {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.005em;
+  padding: 13px 22px;
+  border-radius: 2px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  line-height: 1;
+  white-space: nowrap;
+}
+.sc-btn--primary {
+  background: var(--cyber);
+  color: #1a0c00;
+}
+.sc-btn--primary:hover { background: var(--cyber-2); transform: translateY(-1px); }
+
+.sc-btn--ghost {
+  background: transparent;
+  color: var(--white);
+  border: 1px solid var(--line-strong);
+}
+.sc-btn--ghost:hover { background: rgba(255,255,255,0.04); border-color: var(--steel); }
+
+.sc-btn--dark {
+  background: var(--graphite-2);
+  color: var(--white);
+  border: 1px solid var(--line);
+}
+
+.sc-btn--lg { padding: 17px 28px; font-size: 15px; }
+.sc-btn--sm { padding: 9px 14px; font-size: 12px; }
+
+.sc-btn .arr {
+  width: 14px; height: 1.5px; background: currentColor; position: relative;
+}
+.sc-btn .arr::after {
+  content:''; position:absolute; right:-1px; top:50%;
+  width: 7px; height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-top: 1.5px solid currentColor;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* ------------------- CARDS / SURFACES ------------------- */
+
+.sc-card {
+  background: linear-gradient(180deg, var(--graphite) 0%, var(--graphite-2) 100%);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  position: relative;
+}
+
+.sc-card--bordered { border-color: var(--line-strong); }
+
+.sc-card-corner::before,
+.sc-card-corner::after {
+  content:''; position:absolute;
+  width: 10px; height: 10px;
+  border: 1.5px solid var(--sand);
+  pointer-events:none;
+}
+.sc-card-corner::before { top:8px; left:8px; border-right:none; border-bottom:none; }
+.sc-card-corner::after { bottom:8px; right:8px; border-left:none; border-top:none; }
+
+/* Tick / corner registration marks */
+.reg-corners > span {
+  position: absolute;
+  width: 10px; height: 10px;
+  border-color: var(--steel);
+  border-style: solid;
+}
+.reg-corners > span:nth-child(1){ top:8px; left:8px; border-width:1px 0 0 1px; }
+.reg-corners > span:nth-child(2){ top:8px; right:8px; border-width:1px 1px 0 0; }
+.reg-corners > span:nth-child(3){ bottom:8px; left:8px; border-width:0 0 1px 1px; }
+.reg-corners > span:nth-child(4){ bottom:8px; right:8px; border-width:0 1px 1px 0; }
+
+/* ------------------- IMG PLACEHOLDERS (no fake SVG art) ------------------- */
+
+.sc-img-placeholder {
+  background:
+    repeating-linear-gradient(135deg,
+      rgba(255,255,255,0.025) 0 14px,
+      rgba(255,255,255,0.01) 14px 28px),
+    linear-gradient(180deg, #16191e, #0e1115);
+  border: 1px solid var(--line);
+  color: var(--concrete);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.sc-img-placeholder::before {
+  content:'';
+  position:absolute; inset:14px;
+  border: 1px dashed rgba(255,255,255,0.06);
+}
+
+/* ------------------- INPUT ------------------- */
+.sc-input {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--line-strong);
+  color: var(--white);
+  padding: 14px 16px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  border-radius: 2px;
+  width: 100%;
+  outline: none;
+  transition: border-color .15s;
+}
+.sc-input:focus { border-color: var(--cyber); }
+.sc-input::placeholder { color: var(--steel); }
+
+.sc-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--concrete);
+  display:block;
+  margin-bottom: 8px;
+}
+
+/* ------------------- TICKER / HAIRLINE ------------------- */
+.sc-rule {
+  height:1px; background: var(--line); width:100%;
+}
+
+/* Scanline */
+.sc-scan {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 3px);
+}
